@@ -41,11 +41,19 @@ public enum EntityTimestampFormatter {
     /// the device's timezone. Nil when the state isn't a parsable timestamp, so callers can fall
     /// back to their usual rendering.
     public static func relativeDescription(for state: String) -> String? {
-        guard let timestamp = date(from: state) else { return nil }
+        date(from: state).map { relativeDescription(for: $0) }
+    }
+
+    public static func relativeDescription(for timestamp: Date) -> String {
         // Built per call rather than cached: the formatter snapshots the current locale, and the
         // watch app outlives a region change.
         let formatter = RelativeDateTimeFormatter()
         return formatter.localizedString(for: timestamp, relativeTo: Current.date())
+    }
+
+    /// The timestamp when it is within 24 hours of now, close enough to read well as a running timer.
+    public static func tickingDate(for timestamp: Date) -> Date? {
+        abs(timestamp.timeIntervalSince(Current.date())) <= 24 * 60 * 60 ? timestamp : nil
     }
 
     /// A localized absolute description of a `device_class: date` state — "Aug 3, 2026". Nil when

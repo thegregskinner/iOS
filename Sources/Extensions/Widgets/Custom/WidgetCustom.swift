@@ -106,6 +106,10 @@ struct WidgetCustom: Widget {
                 }
             }()
 
+            let relativeTime = state?.timestamp.map {
+                EntityTimestampFormatter.relativeDescription(for: $0).leadingCapitalized
+            }
+
             let useCustomColors = backgroundColor != nil || textColor != nil
 
             let itemState = widget.itemsStates[itemKey]
@@ -135,8 +139,9 @@ struct WidgetCustom: Widget {
             return WidgetBasicViewModel(
                 id: itemKey,
                 title: title,
-                subtitle: state?.value,
+                subtitle: relativeTime ?? state?.value,
                 area: infoProvider.getAreaName(for: magicItem),
+                tickingDate: state?.timestamp.flatMap { EntityTimestampFormatter.tickingDate(for: $0) },
                 interactionType: interactionType,
                 iconInteractionType: isSplit ? iconInteractionType : nil,
                 icon: icon,

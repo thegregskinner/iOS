@@ -21,6 +21,7 @@ struct WidgetSensors: Widget {
                         id: sensor.id,
                         title: appendUnitOfMeasurementToValue(sensor: sensor),
                         subtitle: sensor.key,
+                        tickingDate: sensor.tickingDate,
                         interactionType: interactionType(for: sensor),
                         icon: MaterialDesignIcons(
                             serversideValueNamed: sensor.icon ?? "",

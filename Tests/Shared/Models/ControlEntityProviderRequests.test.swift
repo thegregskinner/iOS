@@ -142,6 +142,33 @@ struct ControlEntityProviderRequestsTests {
         #expect(bare.value == "21.456")
     }
 
+    @Test(arguments: [
+        ("2026-08-03T18:15:00+00:00", 1_785_780_900.0),
+        ("2099-01-01T00:00:00+00:00", 4_070_908_800.0),
+        ("2026-08-03T18:15:00.500+00:00", 1_785_780_900.5),
+    ])
+    func timestampSensorsCarryTheirDate(state: String, seconds: TimeInterval) async throws {
+        let (server, _) = try install { _ in
+            .success(HAData(value: ["state": state, "attributes": ["device_class": "timestamp"]]))
+        }
+        let sensor = try await #require(provider.state(server: server, entityId: "sensor.finish"))
+        #expect(sensor.timestamp == Date(timeIntervalSince1970: seconds))
+    }
+
+    @Test(arguments: [
+        ("not a date", "timestamp"),
+        ("unavailable", "timestamp"),
+        ("unknown", "timestamp"),
+        ("2026-08-03T18:15:00+00:00", "date"),
+    ])
+    func otherStatesCarryNoDate(state: String, deviceClass: String) async throws {
+        let (server, _) = try install { _ in
+            .success(HAData(value: ["state": state, "attributes": ["device_class": deviceClass]]))
+        }
+        let sensor = try await #require(provider.state(server: server, entityId: "sensor.finish"))
+        #expect(sensor.timestamp == nil)
+    }
+
     /// A state fetch whose server never answers gives up when its task is cancelled instead of
     /// waiting forever.
     @Test func aCancelledStateFetchGivesUp() async throws {

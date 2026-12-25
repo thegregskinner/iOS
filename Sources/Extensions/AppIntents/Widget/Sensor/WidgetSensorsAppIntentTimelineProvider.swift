@@ -110,11 +110,15 @@ struct WidgetSensorsAppIntentTimelineProvider: AppIntentTimelineProvider {
             server: server,
             entityId: sensor.entityId
         ) ?? ControlEntityProvider.State(value: "", unitOfMeasurement: nil, domainState: nil)
+        let relativeTime = state.timestamp.map {
+            EntityTimestampFormatter.relativeDescription(for: $0).leadingCapitalized
+        }
         return WidgetSensorsEntry.SensorData(
             id: sensor.id,
             key: sensor.displayString,
-            value: state.value,
+            value: relativeTime ?? state.value,
             unitOfMeasurement: state.unitOfMeasurement,
+            tickingDate: state.timestamp.flatMap { EntityTimestampFormatter.tickingDate(for: $0) },
             icon: sensor.icon ?? Domain(entityId: sensor.entityId)?.icon().name,
             entityId: sensor.entityId,
             serverId: sensor.serverId
@@ -147,6 +151,7 @@ struct WidgetSensorsEntry: TimelineEntry {
         var key: String
         var value: String
         var unitOfMeasurement: String?
+        var tickingDate: Date? = nil
         var icon: String?
         /// Placeholder and gallery samples have no real entity behind them, so they carry no
         /// identifiers and the tile falls back to a non-navigating interaction.

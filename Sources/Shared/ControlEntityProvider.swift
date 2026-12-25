@@ -27,6 +27,8 @@ public final class ControlEntityProvider {
         public let liveColor: Color?
         /// For a `group`, the domain all of its members share, whose palette the group borrows.
         public let groupMemberDomain: String?
+        /// The instant a `device_class: timestamp` entity reports.
+        public let timestamp: Date?
 
         public init(
             value: String,
@@ -35,7 +37,8 @@ public final class ControlEntityProvider {
             rawState: String = "",
             deviceClass: String? = nil,
             liveColor: Color? = nil,
-            groupMemberDomain: String? = nil
+            groupMemberDomain: String? = nil,
+            timestamp: Date? = nil
         ) {
             self.value = value
             self.unitOfMeasurement = unitOfMeasurement
@@ -44,6 +47,7 @@ public final class ControlEntityProvider {
             self.deviceClass = deviceClass
             self.liveColor = liveColor
             self.groupMemberDomain = groupMemberDomain
+            self.timestamp = timestamp
         }
     }
 
@@ -195,13 +199,15 @@ public final class ControlEntityProvider {
 
         let attributes = state["attributes"] as? [String: Any]
         let unitOfMeasurement = attributes?["unit_of_measurement"] as? String
+        let isTimestamp = attributes?["device_class"] as? String == DeviceClass.timestamp.rawValue
 
         return buildState(
             entityId: entityId,
             rawStateValue: rawStateValue.lowercased(),
             stateValue: stateValue,
             attributes: attributes,
-            unitOfMeasurement: unitOfMeasurement
+            unitOfMeasurement: unitOfMeasurement,
+            timestamp: isTimestamp ? EntityTimestampFormatter.date(from: rawStateValue) : nil
         )
     }
 
@@ -307,7 +313,8 @@ public final class ControlEntityProvider {
         rawStateValue: String,
         stateValue: String,
         attributes: [String: Any]?,
-        unitOfMeasurement: String?
+        unitOfMeasurement: String?,
+        timestamp: Date?
     ) -> State {
         let domain = Domain(entityId: entityId)
         let domainState = Domain.State(rawValue: stateValue.lowercased())
@@ -349,7 +356,8 @@ public final class ControlEntityProvider {
             rawState: rawStateValue,
             deviceClass: deviceClass,
             liveColor: liveColor,
-            groupMemberDomain: groupMemberDomain
+            groupMemberDomain: groupMemberDomain,
+            timestamp: timestamp
         )
     }
 }
