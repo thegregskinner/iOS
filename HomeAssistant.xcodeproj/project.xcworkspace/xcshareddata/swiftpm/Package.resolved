@@ -138,9 +138,9 @@
     {
       "identity" : "hadesignsystemkit",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/bgoncal/HADesignSystemKit.git",
+      "location" : "https://github.com/thegregskinner/HADesignSystemKit.git",
       "state" : {
-        "revision" : "85c1945ff1cd194c0c39dc65d2e37a056f15b64a"
+        "revision" : "51c9cda9a3634d304f2df00632d920cd86a46c46"
       }
     },
     {
