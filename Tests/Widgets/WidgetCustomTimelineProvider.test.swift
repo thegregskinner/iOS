@@ -161,6 +161,36 @@ struct WidgetCustomTimelineProviderTests {
         #expect(connection.sentCommands == ["states/light.light_0"])
     }
 
+    /// A reading keeps its unit, and with Show states off nothing is fetched and the name stands alone.
+    @available(iOS 17, *)
+    @Test func aReadingShowsItsUnitOnlyWhileStatesAreShown() async throws {
+        let widgetId = "unit-\(UUID().uuidString)"
+        defer { try? FileManager.default.removeItem(at: AppConstants.widgetCachedStates(widgetId: widgetId)) }
+        let sensor = MagicItem(id: "sensor.temperature", serverId: "custom-server", type: .entity)
+        let (_, connection) = try install(
+            widgets: [CustomWidget(id: widgetId, name: "Readings", items: [sensor])]
+        ) { _ in
+            .success(HAData(value: ["state": "21.5", "attributes": ["unit_of_measurement": "°C"]]))
+        }
+        let configuration = WidgetCustomAppIntent()
+        configuration.widget = CustomWidgetEntity(id: widgetId, name: "Readings")
+
+        for showStates in [false, true] {
+            configuration.showStates = showStates
+            let timeline = await provider.timeline(for: configuration, in: WidgetTestTimelineContext())
+            let entry = try #require(timeline.entries.first)
+            let model = try #require(WidgetCustom().modelsForWidget(
+                entry.widget,
+                infoProvider: entry.magicItemInfoProvider,
+                states: entry.entitiesState,
+                showStates: entry.showStates
+            ).first)
+            #expect(model.subtitle == (showStates ? "21.5 °C" : nil))
+            #expect(model.tickingDate == nil)
+            #expect(connection.sent.count == (showStates ? 1 : 0))
+        }
+    }
+
     /// Tiles tapped one after another: the reload that follows a tile's action fetches the states
     /// again even though they were cached a moment before, instead of drawing the tile as it was
     /// and aiming its next tap at the state it already has.

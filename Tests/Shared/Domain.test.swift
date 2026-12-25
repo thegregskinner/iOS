@@ -659,6 +659,20 @@ struct DomainTimestampStateTests {
         #expect(EntityTimestampFormatter.date(from: "2026-08-03T20:15:00+02:00") == Self.referenceDate)
     }
 
+    @Test func timestampsTickOnlyWithinADayOfNow() {
+        let day: TimeInterval = 24 * 60 * 60
+        withFrozenClock {
+            let now = Current.date()
+            for offset in [-day, 0, day] {
+                let timestamp = now.addingTimeInterval(offset)
+                #expect(EntityTimestampFormatter.tickingDate(for: timestamp) == timestamp)
+            }
+            for offset in [-day - 1, day + 1] {
+                #expect(EntityTimestampFormatter.tickingDate(for: now.addingTimeInterval(offset)) == nil)
+            }
+        }
+    }
+
     @Test func unavailableTimestampSensorKeepsItsLocalizedWording() throws {
         let entity = try makeEntity(
             entityId: "sensor.dishwasher_programme_finish_time",

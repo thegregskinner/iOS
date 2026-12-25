@@ -159,6 +159,35 @@ struct WidgetEntityStateProviderTests {
         #expect(none.isEmpty)
     }
 
+    @available(iOS 17, *)
+    @Test func aTimestampSurvivesTheCache() async throws {
+        let cacheURL = Self.temporaryURL()
+        defer { try? FileManager.default.removeItem(at: cacheURL) }
+        let connection = install { _ in
+            .success(HAData(value: [
+                "state": "2026-08-03T18:15:00+00:00",
+                "attributes": ["device_class": "timestamp"],
+            ]))
+        }
+        let sensor = MagicItem(id: "sensor.finish", serverId: "state-server", type: .entity)
+        let provider = Self.provider(cacheURL: cacheURL, validity: 600)
+
+        _ = await provider.states(showStates: true, items: [sensor])
+        let cached = await provider.states(showStates: true, items: [sensor])
+        #expect(cached[sensor]?.timestamp == Date(timeIntervalSince1970: 1_785_780_900))
+        #expect(connection.sent.count == 1)
+    }
+
+    /// Caches written before states carried a timestamp are still read.
+    @Test func aStateCachedWithoutATimestampStillDecodes() throws {
+        let state = try JSONDecoder().decode(
+            WidgetEntityState.self,
+            from: Data(#"{"value":"On","rawState":"on"}"#.utf8)
+        )
+        #expect(state.value == "On")
+        #expect(state.timestamp == nil)
+    }
+
     // MARK: - Helpers
 
     private static let light = MagicItem(id: "light.kitchen", serverId: "state-server", type: .entity)

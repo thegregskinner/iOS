@@ -13,6 +13,7 @@ struct WidgetBasicViewModel: Identifiable, Hashable, Encodable {
         title: String,
         subtitle: String?,
         area: String? = nil,
+        tickingDate: Date? = nil,
         interactionType: WidgetInteractionType,
         iconInteractionType: WidgetInteractionType? = nil,
         icon: MaterialDesignIcons,
@@ -32,6 +33,7 @@ struct WidgetBasicViewModel: Identifiable, Hashable, Encodable {
         self.title = title
         self.subtitle = subtitle
         self.area = area
+        self.tickingDate = tickingDate
         self.interactionType = interactionType
         self.iconInteractionType = iconInteractionType
         self.textColor = textColor
@@ -54,6 +56,8 @@ struct WidgetBasicViewModel: Identifiable, Hashable, Encodable {
     var subtitle: String?
     /// The area the entity belongs to, drawn above the name. See ``WidgetTileModel/area``.
     var area: String?
+    /// Drawn as a running timer in place of the state. See ``WidgetTileModel/tickingDate``.
+    var tickingDate: Date?
     var interactionType: WidgetInteractionType
     /// What tapping the tile's icon runs, when the icon is a control of its own and `interactionType`
     /// belongs to the rest of the tile. `nil` keeps the tile whole — one control, one tap.
@@ -92,6 +96,7 @@ extension WidgetBasicViewModel: WidgetTileRepresentable {
             title: title,
             subtitle: subtitle,
             area: area,
+            tickingDate: tickingDate,
             icon: icon,
             showIconBackground: showIconBackground,
             textColor: textColor,

@@ -132,7 +132,11 @@ struct WidgetTileRenderingTests {
             showStates: true
         )
         #expect(models.map(\.title) == ["Abc", "Cba"])
+        #expect(models.map(\.subtitle) == ["On", nil])
         #expect(models.first?.useCustomColors == true)
+        #expect(models.first?.iconColor == Color(hex: "#FF0000"))
+        #expect(models.first?.textColor == Color(hex: "#FFFFFF"))
+        #expect(models.first?.backgroundColor == Color(hex: "#000000"))
 
         let unnamed = custom.modelsForWidget(
             widget,
@@ -166,6 +170,47 @@ struct WidgetTileRenderingTests {
         _ = WidgetTodoList().body
         _ = WidgetEnergy().body
         _ = WidgetEntities().body
+    }
+
+    /// A timestamp close to now ticks, one further away reads as relative text, and a sensor without
+    /// one keeps its state.
+    @available(iOS 17, *)
+    @Test @MainActor func customWidgetTimestampTilesTickWithinADay() {
+        let now = Date(timeIntervalSince1970: 1_785_780_900)
+        Current.date = { now }
+        let sensor = MagicItem(id: "sensor.finish", serverId: "s", type: .entity)
+        let model = { (value: String, timestamp: Date?) in
+            WidgetCustom().modelsForWidget(
+                CustomWidget(id: "w", name: "W", items: [sensor]),
+                infoProvider: MockMagicItemProvider(),
+                states: [sensor: WidgetEntityState(
+                    value: value,
+                    domainState: nil,
+                    rawState: value.lowercased(),
+                    deviceClass: "timestamp",
+                    liveColorHex: nil,
+                    groupMemberDomain: nil,
+                    timestamp: timestamp
+                )],
+                showStates: true
+            ).first
+        }
+
+        let soon = now.addingTimeInterval(3600)
+        let ticking = model("2026-08-03T19:15:00+00:00", soon)
+        #expect(ticking?.tileModel.tickingDate == soon)
+        #expect(ticking?.subtitle == EntityTimestampFormatter.relativeDescription(for: soon).leadingCapitalized)
+
+        let later = now.addingTimeInterval(3 * 24 * 3600)
+        let distant = model("2026-08-06T18:15:00+00:00", later)
+        #expect(distant != nil)
+        #expect(distant?.tickingDate == nil)
+        #expect(distant?.subtitle == EntityTimestampFormatter.relativeDescription(for: later).leadingCapitalized)
+
+        let unavailable = model("Unavailable", nil)
+        #expect(unavailable != nil)
+        #expect(unavailable?.tickingDate == nil)
+        #expect(unavailable?.subtitle == "Unavailable")
     }
 
     @available(iOS 17, *)

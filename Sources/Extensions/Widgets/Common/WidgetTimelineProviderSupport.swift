@@ -14,6 +14,8 @@ struct WidgetEntityState: Codable {
     let liveColorHex: String?
     /// For a `group`, the domain all of its members share.
     let groupMemberDomain: String?
+    /// The instant a `device_class: timestamp` entity reports.
+    var timestamp: Date? = nil
 
     /// The icon color home-assistant/frontend gives this entity, or `customColor` when the user
     /// picked one, which wins whatever the entity's state.
@@ -267,7 +269,8 @@ struct WidgetEntityStateProvider {
             rawState: state.rawState,
             deviceClass: state.deviceClass,
             liveColorHex: state.liveColor?.hex(),
-            groupMemberDomain: state.groupMemberDomain
+            groupMemberDomain: state.groupMemberDomain,
+            timestamp: state.timestamp
         ))
     }
 
